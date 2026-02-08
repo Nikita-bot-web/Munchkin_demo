@@ -3,9 +3,13 @@
  */
 export const CardType = Object.freeze({
     MONSTER:   'monster',
+    DOOR:      'door',
     EQUIPMENT: 'equipment',
     SPELL:     'spell',
     TREASURE:  'treasure',
+    BUFF:      'buff',
+    CLASS:     'class',
+    RACE:      'race',
 });
 
 /**
@@ -22,7 +26,7 @@ export const CardType = Object.freeze({
 let _nextCardId = 1;
 
 export class Card {
-    constructor(type, name, power, description, subtype = null) {
+    constructor(type, name, power, description, subtype = null, price = null, ) {
         this.type = type;
         this.subtype = subtype;
         this.name = name;

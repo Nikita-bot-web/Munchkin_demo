@@ -24,6 +24,9 @@ export const GameEvents = {
     HAND_CARD_UNPLAY:      'hand:cardUnplayRequested',
     HAND_CARD_EQUIP:       'hand:cardEquipRequested',
 
+    // Played card interactions
+    PLAYED_CARD_CLICK:     'playedCard:clicked',
+
     // Character display interactions
     CHARACTER_SLOT_CLICK:  'character:slotClicked',
 

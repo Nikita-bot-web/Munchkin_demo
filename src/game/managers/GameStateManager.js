@@ -14,7 +14,7 @@ import { ArrayHelper } from '../utils/ArrayHelper.js';
 export class GameStateManager {
     constructor() {
         this.playerLevel = 1;
-        this.playerPower = 0;
+        this.playerPower = 1;
         /** @type {import('../Card.js').Card[]} */
         this.playerHand = [];
         /** @type {import('../Card.js').Card[]} */
@@ -26,7 +26,7 @@ export class GameStateManager {
     /** Reset all state to initial values */
     resetGameState() {
         this.playerLevel = 1;
-        this.playerPower = 0;
+        this.playerPower = 1;
         this.playerHand = [];
         this.playedCards = [];
     }

@@ -45,7 +45,12 @@ export class GamePlayManager {
      * @returns {boolean}
      */
     playCard(card, handIndex) {
-        this.gameState.removeCardFromHand(handIndex);
+        // Find actual index by card reference — the closure index may be stale
+        // after prior undo operations that push cards to the end of the array.
+        const actualIndex = this.gameState.playerHand.indexOf(card);
+        if (actualIndex >= 0) {
+            this.gameState.removeCardFromHand(actualIndex);
+        }
         this.gameState.addPlayedCard(card);
         this._applyCardEffect(card);
         console.log(`Played: ${card.name}`);
@@ -69,7 +74,7 @@ export class GamePlayManager {
 
     /** @param {import('../Card.js').Card} card */
     canPlayToPlayArea(card) {
-        return !card.isEquipment;
+        return true; // Equipment cards can now be played on the table
     }
 
     /** @param {import('../Card.js').Card} card */
@@ -91,6 +96,14 @@ export class GamePlayManager {
         const equipmentPower = this.character.getEquipmentPower();
         this.gameState.increasePower(equipmentPower);
         return equipmentPower;
+    }
+
+    /**
+     * Clear ALL played cards (including equipped ones) and reset power.
+     */
+    clearAllPlayedCards() {
+        this.gameState.clearPlayedCards();
+        this.gameState.setPower(0);
     }
 
     /** @returns {{ level: number, power: number, handSize: number, playedCount: number }} */

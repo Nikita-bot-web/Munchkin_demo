@@ -10,8 +10,8 @@ const Game = () => {
             // Initialize Phaser game instance with both scenes
             const config = {
                 type: Phaser.AUTO,
-                width: 1260,
-                height: 720,
+                width: 1880,
+                height: 820,
                 parent: 'phaser-game',
                 scene: [MenuScene, GameScene],
                 backgroundColor: '#2d5016',

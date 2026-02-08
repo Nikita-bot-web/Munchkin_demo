@@ -105,8 +105,9 @@ export class GameScene extends Phaser.Scene {
             [GameEvents.UI_END_TURN_CLICKED]:  () => this.endTurn(),
             [GameEvents.HAND_CARD_PLAY]:       this._playCard,
             [GameEvents.HAND_CARD_UNPLAY]:     this._undoPlayCard,
-            [GameEvents.HAND_CARD_EQUIP]:      this._tryEquipCard,
+            // Equipment auto-equips when played. Click character slot to unequip.
             [GameEvents.CHARACTER_SLOT_CLICK]: this._unequipFromSlot,
+            [GameEvents.PLAYED_CARD_CLICK]:    this._handlePlayedCardClick,
         }, this);
     }
 
@@ -179,6 +180,7 @@ export class GameScene extends Phaser.Scene {
             this.playArea,
             (card) => this.gamePlay.canPlayToPlayArea(card),
         );
+        // Override the isCardPlayed method properly
         this.handDisplay.isCardPlayed = (card) => this.gameState.isCardPlayed(card);
         this.uiManager.updateDeckDisplay(this.deck.cards.length);
     }
@@ -188,7 +190,25 @@ export class GameScene extends Phaser.Scene {
     /** @private */
     _playCard(card, index) {
         this.gamePlay.playCard(card, index);
+        
+        // Auto-equip equipment cards when played on the table
+        if (card.isEquipment) {
+            const slot = this.equipment.tryEquipCard(card);
+            if (slot) {
+                this.gameState.increasePower(card.power);
+                card.equippedThisTurn = true;
+                this.characterDisplay.updateAllSlots();
+            } else {
+                // Equipment cannot be equipped due to conflict, unplay it
+                alert('Cannot equip this item! Check for conflicts.');
+                this.gamePlay.undoPlayCard(card);
+                this.uiManager.updateAllDisplays(this.gameState, this.deck);
+                return;
+            }
+        }
+        
         this._transferCardElement(card, this.handDisplay, this.playedCardElements);
+        this._setupPlayedCardClickHandler(card);
         this.uiManager.updateAllDisplays(this.gameState, this.deck);
     }
 
@@ -206,26 +226,23 @@ export class GameScene extends Phaser.Scene {
         const equippedCards = this.equipment.getEquippedCards();
         equippedCards.forEach(c => { c.equippedThisTurn = false; });
 
+        // Fade out ALL played cards (including equipped ones)
         this.cardAnimator.fadeOutCards(
             this.playedCardElements,
             this.gameState.playedCards,
-            equippedCards,
+            [], // Empty array means fade out all cards
         );
 
-        this.gamePlay.clearPlayedCardsExceptEquipped();
+        // Clear all played cards from the game state
+        this.gamePlay.clearAllPlayedCards();
         this.uiManager.updateAllDisplays(this.gameState, this.deck);
         this.characterDisplay.updateAllSlots();
 
-        // Keep only unique equipped card elements
-        this.playedCardElements = ArrayHelper.uniqueBy(
-            this.playedCardElements.filter(
-                el => el.card && equippedCards.includes(el.card),
-            ),
-            el => el.card,
-        );
+        // Clear all played card elements from the table
+        this.playedCardElements = [];
 
         this.time.delayedCall(HAND_REDRAW_DELAY, () => this._displayHand());
-        console.log('Turn ended! Table cleared. Equipped items remain.');
+        console.log('Turn ended! All cards cleared from table.');
     }
 
     // ── Private: equipment ─────────────────────────────────
@@ -283,6 +300,10 @@ export class GameScene extends Phaser.Scene {
         this.gameState.addCardToHand(card);
         this.gameState.decreasePower(card.power);
         card.equippedThisTurn = false;
+        
+        // Transfer visual element from played cards back to hand
+        this._transferCardElement(card, this.playedCardElements, this.handDisplay);
+        
         this.uiManager.updatePowerDisplay(this.gameState.playerPower);
         this.characterDisplay.updateSlotDisplay(slotKey);
         this._displayHand();
@@ -306,11 +327,13 @@ export class GameScene extends Phaser.Scene {
         if (!card.isEquipment) return;
         if (!this.equipment.getEquippedCards().includes(card)) return;
 
-        for (const slot of Object.values(this.character.slots)) {
-            if (slot.equippedCard === card) {
-                this.character.unequipFromSlot(slot);
-            }
+        // Find any slot with this card and unequip once 
+        // (unequipFromSlot will handle multi-slot items properly)
+        const slotWithCard = Object.values(this.character.slots).find(slot => slot.equippedCard === card);
+        if (slotWithCard) {
+            this.character.unequipFromSlot(slotWithCard);
         }
+        
         this.gameState.decreasePower(card.power);
         this.uiManager.updatePowerDisplay(this.gameState.playerPower);
         card.equippedThisTurn = false;
@@ -345,5 +368,37 @@ export class GameScene extends Phaser.Scene {
             removeFn(text);
             pushFn(text);
         });
+    }
+
+    // ── Private: played card interaction ─────────────────────
+
+    /**
+     * Set up click handler for played cards to prevent double-equipping
+     * @private
+     */
+    _setupPlayedCardClickHandler(card) {
+        // Find the card element in playedCardElements
+        const cardElement = this.playedCardElements.find(el => el.card === card);
+        if (!cardElement) return;
+
+        // Disable dragging to prevent re-equipping
+        this.input.setDraggable(cardElement, false);
+        
+        // Add click handler that does nothing but prevents other behaviors
+        cardElement.on('pointerdown', (pointer) => {
+            // Prevent event propagation to stop any other handlers
+            pointer.event.stopPropagation();
+            this.events.emit(GameEvents.PLAYED_CARD_CLICK, card);
+        });
+    }
+
+    /**
+     * Handle clicks on played cards (prevents double equipping)
+     * @private
+     */
+    _handlePlayedCardClick(card) {
+        // Do nothing for equipment cards that are already played on the table
+        // This prevents double-equipping when clicking equipment cards on the table
+        console.log(`Clicked played card: ${card.name} (no action taken)`);
     }
 }

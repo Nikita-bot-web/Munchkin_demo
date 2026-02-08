@@ -22,9 +22,10 @@ const DRAG_SCALE  = 1.05;
 
 /** Text templates used for each card. */
 const CARD_TEXT_DEFS = [
-    { key: 'name',  offsetY: -40, style: { fontSize: '12px', fill: '#000000', align: 'center', wordWrap: { width: 100 } } },
-    { key: 'power', offsetY:   0, style: { fontSize: '11px', fill: '#000000', align: 'center' }, format: (c) => `Pow: ${c.power}` },
-    { key: 'type',  offsetY:  30, style: { fontSize: '9px',  fill: '#000000', align: 'center' } },
+    { key: 'name',  offsetY: -60, style: { fontSize: '14px', fill: '#000000', align: 'center', wordWrap: { width: 100 } } },
+    { key: 'power', offsetY:   65, style: { fontSize: '11px', fill: '#000000', align: 'center' }, format: (c) => `Pow: ${c.power}` },
+    { key: 'type',  offsetY:  75, style: { fontSize: '11px',  fill: '#000000', align: 'center' } },
+    { key: 'description',  offsetY:  -30, style: { fontSize: '11px',  fill: '#000000', align: 'center' }, format: (c) => c.description },
 ];
 
 export class HandDisplayManager {
@@ -138,19 +139,25 @@ export class HandDisplayManager {
      * @private
      */
     _handleDragEnd(card, cardRect, index, pointer, playArea, canPlayCard) {
+        // Safety check: only process if this card element is still in our tracking
+        if (!this.cardElements.includes(cardRect)) {
+            console.log(`Ignoring drag for card not in hand: ${card.name}`);
+            return;
+        }
+        
         const zones = this._getDropZones(pointer, playArea);
 
         // Equipment path
-        if (card.isEquipment) return this._handleEquipmentDrop(card, cardRect, pointer, zones);
+        if (card.isEquipment) return this._handleEquipmentDrop(card, cardRect, index, pointer, zones);
 
         // Non-equipment path
         return this._handleNormalDrop(card, index, cardRect, zones, canPlayCard);
     }
 
     /** @private */
-    _handleEquipmentDrop(card, cardRect, pointer, { inCharacterArea, inHandArea }) {
-        if (inCharacterArea) {
-            return this.scene.events.emit(GameEvents.HAND_CARD_EQUIP, card, cardRect, pointer);
+    _handleEquipmentDrop(card, cardRect, index, pointer, { inPlayArea, inHandArea }) {
+        if (inPlayArea) {
+            return this.scene.events.emit(GameEvents.HAND_CARD_PLAY, card, index);
         }
         if (inHandArea && this.isCardPlayed(card)) {
             return this.scene.events.emit(GameEvents.HAND_CARD_UNPLAY, card);

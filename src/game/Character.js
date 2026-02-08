@@ -35,14 +35,15 @@ export class Character {
             rightHand: new EquipmentSlot('right-hand'),
             footwear:  new EquipmentSlot('footwear'),
             armor:     new EquipmentSlot('armor'),
+            headwear:  new EquipmentSlot('headwear'),
         };
 
         this.baseLevel = 1;
         this.basePower = 0;
 
-        this.position = { x: 1050, y: 250 };
-        this.width    = 200;
-        this.height   = 400;
+        this.position = { x: 1350, y: 250 };
+        this.width    = 400;
+        this.height   = 350;
     }
 
     // ── Queries ────────────────────────────────────────────
@@ -99,13 +100,18 @@ export class Character {
      * @returns {Card|null}
      */
     unequipFromSlot(slot) {
-        const card = slot.unequip();
+        const card = slot.equippedCard;
         if (!card) return null;
 
+        // For heavy weapons, unequip from both hand slots regardless of which was clicked
         if (isHeavyWeapon(card.subtype)) {
             this.slots.leftHand.unequip();
             this.slots.rightHand.unequip();
+        } else {
+            // For single-slot items, just unequip from the specific slot
+            slot.unequip();
         }
+        
         return card;
     }
 

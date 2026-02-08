@@ -14,10 +14,11 @@ const SLOT_EMPTY = { fill: 0x2a2a4a, stroke: 0x4488cc };
 const SLOT_HOVER = { fill: 0x4a2a2a, stroke: 0xff4444 };
 
 const SLOT_DEFINITIONS = [
-    { key: 'leftHand',  label: 'Left Hand',  offsetY: -140 },
-    { key: 'rightHand', label: 'Right Hand', offsetY:  -60 },
-    { key: 'footwear',  label: 'Boots',      offsetY:   20 },
-    { key: 'armor',     label: 'Armor',      offsetY:   80 },
+    { key: 'leftHand',  label: 'Left Hand',  offsetY: 20, offsetX: -170 },
+    { key: 'rightHand', label: 'Right Hand', offsetY: 20, offsetX: 70 },
+    { key: 'footwear',  label: 'Boots',      offsetY: 100, offsetX: -50},
+    { key: 'armor',     label: 'Armor',      offsetY: -10, offsetX: -50 },
+    { key: 'headwear',  label: 'Headwear',   offsetY: -80, offsetX: -50 },
 ];
 
 export class CharacterDisplayManager {
@@ -38,11 +39,11 @@ export class CharacterDisplayManager {
             this.character.width, this.character.height, 0x1a1a3a,
             { strokeWidth: 2, strokeColor: 0x6666ff });
 
-        PhaserHelper.createText(this.scene, cx, cy - 180, 'CHARACTER',
+        PhaserHelper.createText(this.scene, cx, cy - 140, 'CHARACTER',
             { fontSize: '16px', fill: '#6666ff', align: 'center', fontStyle: 'bold' });
 
         SLOT_DEFINITIONS.forEach(def =>
-            this._createSlotUI(def, cx, cy + def.offsetY));
+            this._createSlotUI(def, cx + (def.offsetX || 0), cy + (def.offsetY || 0)));
 
         this.updateAllSlots();
     }
@@ -77,7 +78,7 @@ export class CharacterDisplayManager {
 
     /** @private – build UI for one slot */
     _createSlotUI({ key, label }, cx, y) {
-        PhaserHelper.createText(this.scene, cx - 80, y, `${label}:`,
+        PhaserHelper.createText(this.scene, cx + 10, y - 40, `${label}:`,
             { fontSize: '11px', fill: '#88ccff', align: 'left' },
             { center: false });
 
