@@ -19,6 +19,8 @@ export const CardType = Object.freeze({
  * @property {number} id       - Unique identifier
  * @property {boolean} equippedThisTurn - Transient flag, reset each turn
  */
+let _nextCardId = 1;
+
 export class Card {
     constructor(type, name, power, description, subtype = null) {
         this.type = type;
@@ -26,7 +28,7 @@ export class Card {
         this.name = name;
         this.power = power;
         this.description = description;
-        this.id = Math.random();
+        this.id = _nextCardId++;
         this.equippedThisTurn = false;
     }
 

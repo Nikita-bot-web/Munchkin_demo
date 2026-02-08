@@ -232,16 +232,21 @@ export class GameScene extends Phaser.Scene {
 
     /** @private */
     _tryEquipCard(card, cardRect, _pointer) {
+        // If already equipped this turn, toggle-unequip instead of re-equipping
+        if (card.equippedThisTurn) {
+            this._toggleUnequip(card);
+            return;
+        }
+
+        // If the card is already in a slot (e.g. from a previous turn), skip
+        if (this._getSlotKeyForCard(card)) {
+            return;
+        }
+
         const slot = this.equipment.tryEquipCard(card);
 
         if (!slot) {
             return alert('Cannot equip this item! Check for conflicts.');
-        }
-
-        // Toggle: if already equipped this turn, unequip instead
-        if (card.equippedThisTurn) {
-            this._toggleUnequip(card);
-            return;
         }
 
         // First equip this turn – move card from hand to played-cards state
@@ -281,7 +286,6 @@ export class GameScene extends Phaser.Scene {
         this.uiManager.updatePowerDisplay(this.gameState.playerPower);
         this.characterDisplay.updateSlotDisplay(slotKey);
         this._displayHand();
-        console.log(`Unequipped: ${card.name}`);
     }
 
     /** @private */
