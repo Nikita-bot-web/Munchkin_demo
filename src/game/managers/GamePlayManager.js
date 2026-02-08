@@ -92,9 +92,9 @@ export class GamePlayManager {
         this.gameState.clearPlayedCards();
         equippedCards.forEach(card => this.gameState.addPlayedCard(card));
 
-        this.gameState.setPower(0);
+        // Set power to level (base power) + equipment power
         const equipmentPower = this.character.getEquipmentPower();
-        this.gameState.increasePower(equipmentPower);
+        this.gameState.setPower(this.gameState.playerLevel + equipmentPower);
         return equipmentPower;
     }
 

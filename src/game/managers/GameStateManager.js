@@ -72,10 +72,17 @@ export class GameStateManager {
     // ── level helpers ──────────────────────────────────────
 
     /** @param {number} [amount=1] */
-    increaseLevel(amount = 1) { this.playerLevel += amount; }
+    increaseLevel(amount = 1) { 
+        this.playerLevel += amount; 
+        // Update power to maintain level + equipment relationship
+        // This will be recalculated properly during turn end
+    }
 
     /** @param {number} [amount=1] */
-    decreaseLevel(amount = 1) { this.playerLevel -= amount; }
+    decreaseLevel(amount = 1) { 
+        this.playerLevel = Math.max(1, this.playerLevel - amount);
+        // Power will be recalculated properly during turn end  
+    }
 
     // ── power helpers ──────────────────────────────────────
 

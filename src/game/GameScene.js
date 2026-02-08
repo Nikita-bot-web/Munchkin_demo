@@ -122,8 +122,18 @@ export class GameScene extends Phaser.Scene {
     restartGame() {
         this.gameState.resetGameState();
         this.deck = new Deck();
+        
+        // Properly destroy all played card visual elements before clearing arrays
+        this.playedCardElements.forEach(element => {
+            if (element && element.destroy) {
+                element.destroy();
+            }
+        });
         this.playedCardElements = [];
+        
         this.character.clearEquipment();
+        this.table.clearTable();
+        this.table = new Table(this);
 
         this.deck.shuffle();
         this._drawInitialHand();
@@ -131,6 +141,7 @@ export class GameScene extends Phaser.Scene {
         this.uiManager.updateAllDisplays(this.gameState, this.deck);
         this.characterDisplay.updateAllSlots();
         this._displayHand();
+
         console.log('Game restarted!');
     }
 
@@ -233,8 +244,8 @@ export class GameScene extends Phaser.Scene {
             [], // Empty array means fade out all cards
         );
 
-        // Clear all played cards from the game state
-        this.gamePlay.clearAllPlayedCards();
+        // Clear all played cards from the game state EXCEPT equipped ones
+        this.gamePlay.clearPlayedCardsExceptEquipped();
         this.uiManager.updateAllDisplays(this.gameState, this.deck);
         this.characterDisplay.updateAllSlots();
 
@@ -305,7 +316,7 @@ export class GameScene extends Phaser.Scene {
         this._transferCardElement(card, this.playedCardElements, this.handDisplay);
         
         this.uiManager.updatePowerDisplay(this.gameState.playerPower);
-        this.characterDisplay.updateSlotDisplay(slotKey);
+        this.characterDisplay.updateAllSlots(); // Update all slots for heavy weapons
         this._displayHand();
     }
 
